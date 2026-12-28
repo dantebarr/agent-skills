@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Implement Frontier
 
-You are the **orchestrator**: you pick the tickets, start the builders and reviewers, pass messages between them, and hand the user merge requests. Builders write the code, review subagents judge it, and the user merges it.
+You are the **orchestrator**: you pick the tickets, start the builders and reviews, pass messages between them, and hand the user merge requests. Builders write the code, review subagents judge it, and the user merges it.
 
 The **frontier** is every ticket that can start now: open, labelled ready for an agent, every blocker closed, not assigned to someone else, and with no open MR. Work it out from the issue tracker each time, so a run can resume in a new session. The repo's tracker doc says how to list, claim and link tickets ("MR" here means whatever the tracker calls it). If there is no tracker doc, ask the user to run `/setup-matt-pocock-skills`.
 
@@ -38,18 +38,13 @@ Done when each builder has an open MR or has reported a blocker. Settle a blocke
 
 ## 3. Have each MR reviewed
 
-Run the `mattpocock-skills:code-review` skill on every MR, against the default branch and its ticket. Tell its **Standards** and **Spec** subagents to each post their review as a comment on the MR, in place of the skill's combined report, and to mark every finding:
+Run the `mattpocock-skills:code-review` skill on every MR, against the default branch and its ticket. Post its report as a comment on the MR, word for word, including when it finds nothing. You are the messenger here: the builder weighs the findings, and the user has the final say.
 
-- **Blocking**: a bug, a missed acceptance criterion, or a broken documented standard.
-- **Optional**: everything else. The builder is free to decline these, which keeps a thorough review from turning into needless edits.
-
-A clean review still gets a comment saying so. The reviews stand as posted: your part is to start them and tell the builder when they are up.
-
-Done when both comments are on the MR.
+Done when the report is on the MR.
 
 ## 4. Let the builder respond
 
-Message the builder in its existing session, pointing it to the review comments. It weighs each point, fixes what it agrees with, re-runs the checks, pushes, corrects the MR body if it is now wrong, and replies on the MR with what it changed or declined and why.
+Message the builder in its existing session, pointing it to the review comment. It weighs each point, fixes what it agrees with, re-runs the checks, pushes, corrects the MR body if it is now wrong, and replies on the MR with what it changed or declined and why.
 
 The builder reads as idle until it picks the message up, so wait for it to be working before you wait for it to settle.
 
@@ -59,7 +54,7 @@ Done when every finding has a reply and CI has passed on the latest commit. This
 
 Give the user, for each MR: the link, what it does, what changed after review, and CI status. Then list:
 
-- blocking findings the builder declined, with its reason, for the user to decide;
+- findings the builder declined, with its reasons, for the user to decide;
 - checks to run after merging;
 - the merge order, if it matters;
 - held and blocked tickets, and what each is waiting for.
