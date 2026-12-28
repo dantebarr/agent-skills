@@ -1,13 +1,13 @@
 ---
 name: implement-frontier
-description: Build every ready ticket in parallel with builder agents, review each MR, then follow the frontier as the user merges.
+description: Build every ready ticket in parallel with builder agents, have each MR reviewed, then follow the frontier as the user merges.
 argument-hint: "[ticket numbers; default is the whole frontier]"
 disable-model-invocation: true
 ---
 
 # Implement Frontier
 
-You are the **orchestrator**: you pick the tickets, brief the builders, review their work and hand the user merge requests. Builders write all the code. The user does all the merging.
+You are the **orchestrator**: you pick the tickets, start the builders and reviewers, pass messages between them, and hand the user merge requests. Builders write the code, review subagents judge it, and the user merges it.
 
 The **frontier** is every ticket that can start now: open, labelled ready for an agent, every blocker closed, not assigned to someone else, and with no open MR. Work it out from the issue tracker each time, so a run can resume in a new session. The repo's tracker doc says how to list, claim and link tickets ("MR" here means whatever the tracker calls it). If there is no tracker doc, ask the user to run `/setup-matt-pocock-skills`.
 
@@ -28,7 +28,7 @@ Use the `paradev:orchestrate` skill for the mechanics. Claim each ticket, then g
 Keep the brief short, because the ticket is the spec. Tell the builder to:
 
 - read the ticket and its comments, and build it with the `mattpocock-skills:tdd` skill;
-- stay within the ticket, naming the other tickets being built alongside it;
+- keep in mind that other tickets are being built alongside this one;
 - run the repo's full checks, then commit, push, and open an MR that closes the ticket, with the body written using the `mattpocock-skills:pr` skill;
 - list in the MR body anything it couldn't verify and any check that has to wait until after the merge;
 - leave merging, deploying, and anything that messages real people or changes live data to the user;
@@ -36,22 +36,20 @@ Keep the brief short, because the ticket is the spec. Tell the builder to:
 
 Done when each builder has an open MR or has reported a blocker. Settle a blocker yourself if the ticket or code answers it; otherwise ask the user, and keep the other builders going.
 
-## 3. Review each MR
+## 3. Have each MR reviewed
 
-Run the full `mattpocock-skills:code-review` skill on every MR, however small, against the default branch and its ticket. Its subagents read the diff with clean context, so give them the diff and the ticket and keep your own opinion out of their prompts.
-
-Then judge what they report. You know what the ticket was meant to achieve, which they don't: drop findings that are wrong, and add anything that meets the ticket's wording but misses its intent. Run the repo's checks on the branch yourself.
-
-Post one comment on the MR with the findings under the skill's two headings, **Standards** and **Spec**, each marked:
+Run the `mattpocock-skills:code-review` skill on every MR, against the default branch and its ticket. Tell its **Standards** and **Spec** subagents to each post their review as a comment on the MR, in place of the skill's combined report, and to mark every finding:
 
 - **Blocking**: a bug, a missed acceptance criterion, or a broken documented standard.
 - **Optional**: everything else. The builder is free to decline these, which keeps a thorough review from turning into needless edits.
 
-A clean review still gets a comment saying so.
+A clean review still gets a comment saying so. The reviews stand as posted: your part is to start them and tell the builder when they are up.
+
+Done when both comments are on the MR.
 
 ## 4. Let the builder respond
 
-Message the builder in its existing session, pointing it to the comment. It weighs each point, fixes what it agrees with, re-runs the checks, pushes, corrects the MR body if it is now wrong, and replies on the MR with what it changed or declined and why.
+Message the builder in its existing session, pointing it to the review comments. It weighs each point, fixes what it agrees with, re-runs the checks, pushes, corrects the MR body if it is now wrong, and replies on the MR with what it changed or declined and why.
 
 The builder reads as idle until it picks the message up, so wait for it to be working before you wait for it to settle.
 
