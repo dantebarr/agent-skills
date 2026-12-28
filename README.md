@@ -6,12 +6,15 @@ Source-controlled [Claude Code](https://claude.com/claude-code) skills.
 |---|---|
 | [`review-with-me`](review-with-me/SKILL.md) | Walks you through a change as if presenting it in a live review, then takes your questions. |
 | [`cleanup`](cleanup/SKILL.md) | Post-merge tidy-up: prunes dead branches and leftover files, then corrects any documentation the work has left misleading. |
+| [`implement-frontier`](implement-frontier/SKILL.md) | Builds every ready ticket in parallel with builder agents, reviews each PR/MR, then follows the frontier as you merge. |
 
-Both set `disable-model-invocation: true`, so Claude never reaches for either on its own — they run only when you type `/review-with-me` or `/cleanup`.
+All of them set `disable-model-invocation: true`, so Claude never reaches for one on its own — they run only when you type `/review-with-me`, `/cleanup` or `/implement-frontier`.
 
 `review-with-me` resolves what to review in order: a PR/MR you named, the open PR/MR for the current branch, then the branch diff against the default branch. It uses whichever CLI matches the remote — `gh` for GitHub, `glab` for GitLab.
 
 `cleanup` runs at the other end of that workflow, once the PR/MR is merged in the browser. Branch deletion is deliberately conservative — it uses `git branch -d` and lets it refuse — and documentation edits always stop for approval before being committed.
+
+`implement-frontier` coordinates other skills, so it needs [Paradev](https://paradev.com) with its `paradev:orchestrate` skill, the `mattpocock-skills` plugin (`tdd`, `pr`, `code-review`), and a repo set up with `/setup-matt-pocock-skills`. It never merges: you do, and it asks before starting whatever that unblocks.
 
 ## Install
 
@@ -21,9 +24,10 @@ Claude Code discovers personal skills in `~/.claude/skills/`. Symlink them so ed
 git clone git@github.com:dantebarr/agent-skills.git ~/workspace/agent-skills
 ln -s ~/workspace/agent-skills/review-with-me ~/.claude/skills/review-with-me
 ln -s ~/workspace/agent-skills/cleanup        ~/.claude/skills/cleanup
+ln -s ~/workspace/agent-skills/implement-frontier ~/.claude/skills/implement-frontier
 ```
 
-Start Claude Code and type `/` — `review-with-me` and `cleanup` should appear in the list.
+Start Claude Code and type `/` — `review-with-me`, `cleanup` and `implement-frontier` should appear in the list.
 
 ## Editing
 
