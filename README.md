@@ -6,7 +6,7 @@ Source-controlled [Claude Code](https://claude.com/claude-code) skills.
 |---|---|
 | [`review-with-me`](review-with-me/SKILL.md) | Walks you through a change as if presenting it in a live review, then takes your questions. |
 | [`cleanup`](cleanup/SKILL.md) | Post-merge tidy-up: prunes dead branches and leftover files, then corrects any documentation the work has left misleading. |
-| [`implement-frontier`](implement-frontier/SKILL.md) | Builds every ready ticket in parallel with builder agents, has each PR/MR reviewed, then follows the frontier as you merge. |
+| [`implement-frontier`](implement-frontier/SKILL.md) | Builds every ready ticket in parallel with builder agents, reviews each branch before its PR/MR is opened, then follows the frontier as you merge. |
 | [`walk-me-through`](walk-me-through/SKILL.md) | Guides you through a multi-step task: a roadmap first, then one step at a time at your pace. |
 
 All but `walk-me-through` set `disable-model-invocation: true`, so Claude never reaches for one on its own — they run only when you type `/review-with-me`, `/cleanup` or `/implement-frontier`. `walk-me-through` also loads by itself when you say something like "walk me through" or "show me how to".
