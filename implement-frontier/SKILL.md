@@ -1,6 +1,6 @@
 ---
 name: implement-frontier
-description: Build every ready ticket in parallel with builder agents, have each MR reviewed, then follow the frontier as the user merges.
+description: Build every ready ticket in parallel with builder agents, review each branch before its MR is opened, then follow the frontier as the user merges.
 argument-hint: "[ticket numbers; default is the whole frontier]"
 disable-model-invocation: true
 ---
@@ -29,26 +29,35 @@ Keep the brief short, because the ticket is the spec. Tell the builder to:
 
 - read the ticket and its comments, and build it with the `mattpocock-skills:tdd` skill;
 - keep in mind that other tickets are being built alongside this one;
-- run the repo's full checks, then commit, push, and open an MR that closes the ticket, with the body written using the `mattpocock-skills:pr` skill;
-- list in the MR body anything it couldn't verify and any check that has to wait until after the merge;
+- run the repo's full checks locally and commit to its branch, which is reviewed before the MR is opened;
+- push the branch if the repo's CI ignores branches without an MR, and otherwise keep the commits local until then;
+- report anything it couldn't verify and any check that has to wait until after the merge;
 - leave merging, deploying, and anything that messages real people or changes live data to the user;
-- expect a review on the MR, and end with the envelope `paradev:orchestrate` defines.
+- expect a review in the same session, and end with the envelope `paradev:orchestrate` defines.
 
-Done when each builder has an open MR or has reported a blocker. Settle a blocker yourself if the ticket or code answers it; otherwise ask the user, and keep the other builders going.
+Done when each builder has a finished branch or has reported a blocker. Settle a blocker yourself if the ticket or code answers it; otherwise ask the user, and keep the other builders going.
 
-## 3. Have each MR reviewed
+## 3. Review each branch
 
-Run the `mattpocock-skills:code-review` skill on every MR, against the default branch and its ticket. Post its report as a comment on the MR, word for word, including when it finds nothing. You are the messenger here: the builder weighs the findings, and the user has the final say.
+The MR waits until the review is settled. CI runs on every push to an open MR, so opening it last means one run instead of one per round of fixes, and the user only sees finished work.
 
-Done when the report is on the MR.
+Run the `mattpocock-skills:code-review` skill on every finished branch, against its base branch and its ticket. Save its report, word for word, to a file outside the repo, including when it finds nothing. You are the messenger here: the builder weighs the findings, and the user has the final say.
 
-## 4. Let the builder respond
+Done when every finished branch has a saved report.
 
-Message the builder in its existing session, pointing it to the review comment. It weighs each point, fixes what it agrees with, re-runs the checks, pushes, corrects the MR body if it is now wrong, and replies on the MR with what it changed or declined and why.
+## 4. Let the builder respond, then open the MR
+
+Message the builder in its existing session with the path to the report. Tell it to, in order:
+
+1. weigh each point, fix what it agrees with, re-run the full checks locally, and commit;
+2. push the commits first, then open an MR that closes the ticket, with the body written using the `mattpocock-skills:pr` skill and listing what it couldn't verify and what to check after the merge;
+3. post the report on the MR as a comment, unchanged, then a second comment saying what it fixed or declined and why.
 
 The builder reads as idle until it picks the message up, so wait for it to be working before you wait for it to settle.
 
-Done when every finding has a reply and CI has passed on the latest commit. This is one round: the user reads the result next, so leave the revision unreviewed.
+If CI fails, have the builder reproduce the failure locally where it can, and push the whole fix at once.
+
+Done when the MR carries the report and a reply to every finding, and CI has passed on the latest commit. This is one round: the user reads the result next, so leave the revision unreviewed.
 
 ## 5. Hand over
 
